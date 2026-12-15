@@ -1,0 +1,242 @@
+package be.bluexin.mcui.themes.loader
+
+import be.bluexin.mcui.Constants
+import be.bluexin.mcui.effects.ColorState
+import be.bluexin.mcui.themes.elements.Hud
+import be.bluexin.mcui.themes.meta.ThemeDefinition
+import be.bluexin.mcui.themes.meta.ThemeMetadata
+import be.bluexin.mcui.util.*
+import com.helger.commons.io.IHasInputStream
+import com.helger.css.ECSSVersion
+import com.helger.css.decl.CSSStyleRule
+import com.helger.css.decl.visit.CSSVisitor
+import com.helger.css.decl.visit.DefaultCSSVisitor
+import com.helger.css.reader.CSSReader
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.server.packs.resources.ResourceManager
+import java.nio.charset.StandardCharsets
+import java.util.*
+
+abstract class AbstractThemeLoader internal constructor() {
+
+    /**
+     * Id of the serialized theme format this loader handles (see [ThemeMetadata.modernSource]).
+     * One loader per format : `legacy_xml` is served by [LegacyXmlThemeLoader] today, future formats
+     * (xml_v1, json_v1, ...) get their own loader and [ThemeMetadata.modernSource] value.
+     */
+    abstract val formatId: String
+
+    // TODO : errors per theme
+    object Reporter {
+        val errors: Deque<String> = LinkedList()
+
+        operator fun plusAssign(what: String) {
+            errors += what
+        }
+    }
+
+    /**
+     * Load a theme's HUD (the modern element tree) and return the result. Returns null when the HUD
+     * could not be loaded (errors are reported to [Reporter]).
+     */
+    fun load(
+        resourceManager: ResourceManager,
+        theme: ThemeDefinition,
+    ): Hud? {
+//        if (OptionCore.CUSTOM_FONT.isEnabled) GLCore.setFont(Minecraft.getMinecraft(), OptionCore.CUSTOM_FONT.isEnabled)
+        Reporter.errors.clear()
+
+        val start = System.currentTimeMillis()
+
+        val hud = try {
+            buildHud(resourceManager, theme)
+        } catch (e: Exception) {
+            Constants.LOG.warn("Failed to load $theme", e)
+            Reporter += e.message ?: "unknown error"
+            return null
+        } ?: return null
+
+        loadCss(theme.themeRoot.append("/style.css"))
+
+//        StringNames.init()
+
+        Constants.LOG.info(
+            "Loaded {} ({}) and set it up in {}ms.",
+            theme.name, theme.id, System.currentTimeMillis() - start
+        )
+
+        return hud
+    }
+
+    /**
+     * Builds the element tree for [theme]. Format loaders implement this for their own format.
+     * Returns null when it could not be built (errors are reported to [Reporter]).
+     */
+    protected abstract fun buildHud(
+        resourceManager: ResourceManager,
+        theme: ThemeDefinition,
+    ): Hud?
+
+    private fun loadCss(location: ResourceLocation) {
+        val start = System.currentTimeMillis()
+
+        Client.resourceManager.getResource(location).ifPresent { styleSheet ->
+            try {
+                val aCSS = CSSReader.readFromStream(
+                    object : IHasInputStream {
+                        override fun isReadMultiple() = false
+                        override fun getInputStream() = styleSheet.open()
+                    },
+                    StandardCharsets.UTF_8,
+                    ECSSVersion.CSS30
+                )
+                if (aCSS == null) {
+                    // Most probably a syntax error
+                    val message = "Failed to read CSS - please see previous logging entries!"
+                    Constants.LOG.warn(message)
+                    Reporter += message
+                } else {
+                    CSSVisitor.visitCSS(
+                        aCSS,
+                        object : DefaultCSSVisitor() {
+                            override fun onBeginStyleRule(aStyleRule: CSSStyleRule) {
+                                // Let's hardcode this for now. A proper CSS engine will come later O:-)
+                                var hbg = aStyleRule.getAllDeclarationsOfPropertyName("background-color")
+                                    .firstOrNull()?.expression?.allSimpleMembers?.firstOrNull()?.value?.substring(1)
+                                if (hbg != null && hbg.length == 6) hbg += "ff"
+                                val bg = hbg?.toLongOrNull(16)?.toInt()
+                                var hfg = aStyleRule.getAllDeclarationsOfPropertyName("color")
+                                    .firstOrNull()?.expression?.allSimpleMembers?.firstOrNull()?.value?.substring(1)
+                                if (hfg != null && hfg.length == 6) hfg += "ff"
+                                val fg = hfg?.toLongOrNull(16)?.toInt()
+                                Constants.LOG.debug {
+                                    "Set ${aStyleRule.allSelectors.joinToString { it.asCSSString }} bg ${
+                                        "0x%08X".format(
+                                            bg
+                                        )
+                                    } ($hbg) fg ${"0x%08X".format(fg)} ($hfg)"
+                                }
+
+                                when (aStyleRule.allSelectors.joinToString { it.asCSSString }) {
+                                    "*" -> {
+                                        if (bg != null) ColorUtil.DEFAULT_COLOR.rgba = bg
+                                        if (fg != null) ColorUtil.DEFAULT_FONT_COLOR.rgba = fg
+                                    }
+
+                                    ":hover" -> {
+                                        if (bg != null) ColorUtil.HOVER_COLOR.rgba = bg
+                                        if (fg != null) ColorUtil.HOVER_FONT_COLOR.rgba = fg
+                                    }
+
+                                    ":disabled" -> {
+                                        if (bg != null) ColorUtil.DISABLED_COLOR.rgba = bg
+                                        if (fg != null) ColorUtil.DISABLED_FONT_COLOR.rgba = fg
+                                    }
+
+                                    ".confirm" -> {
+                                        if (bg != null) ColorUtil.CONFIRM_COLOR.rgba = bg
+                                    }
+
+                                    ".confirm:hover" -> {
+                                        if (bg != null) ColorUtil.CONFIRM_COLOR_LIGHT.rgba = bg
+                                    }
+
+                                    ".cancel" -> {
+                                        if (bg != null) ColorUtil.CANCEL_COLOR.rgba = bg
+                                    }
+
+                                    ".cancel:hover" -> {
+                                        if (bg != null) ColorUtil.CANCEL_COLOR_LIGHT.rgba = bg
+                                    }
+
+                                    ".popup" -> {
+                                        if (bg != null) ColorUtil.DEFAULT_BOX_COLOR.rgba = bg
+                                        if (fg != null) ColorUtil.DEFAULT_BOX_FONT_COLOR.rgba = fg
+                                    }
+
+                                    ".cursor" -> {
+                                        if (bg != null) ColorUtil.CURSOR_COLOR.rgba = bg
+                                    }
+
+                                    ".dead" -> {
+                                        if (bg != null) ColorUtil.DEAD_COLOR.rgba = bg
+                                    }
+
+                                    ".hardcore-dead" -> {
+                                        if (bg != null) ColorUtil.HARDCORE_DEAD_COLOR.rgba = bg
+                                    }
+
+                                    ".hp .very_low" -> {
+                                        if (bg != null) HealthStep.VERY_LOW.rgba = bg
+                                    }
+
+                                    ".hp .low" -> {
+                                        if (bg != null) HealthStep.LOW.rgba = bg
+                                    }
+
+                                    ".hp .very_damaged" -> {
+                                        if (bg != null) HealthStep.VERY_DAMAGED.rgba = bg
+                                    }
+
+                                    ".hp .damaged" -> {
+                                        if (bg != null) HealthStep.DAMAGED.rgba = bg
+                                    }
+
+                                    ".hp .okay" -> {
+                                        if (bg != null) HealthStep.OKAY.rgba = bg
+                                    }
+
+                                    ".hp .good" -> {
+                                        if (bg != null) HealthStep.GOOD.rgba = bg
+                                    }
+
+                                    ".hp .creative" -> {
+                                        if (bg != null) HealthStep.CREATIVE.rgba = bg
+                                    }
+
+                                    ".cursor .innocent" -> {
+                                        if (bg != null) ColorState.INNOCENT.rgba = bg
+                                    }
+
+                                    ".cursor .violent" -> {
+                                        if (bg != null) ColorState.VIOLENT.rgba = bg
+                                    }
+
+                                    ".cursor .killer" -> {
+                                        if (bg != null) ColorState.KILLER.rgba = bg
+                                    }
+
+                                    ".cursor .boss" -> {
+                                        if (bg != null) ColorState.BOSS.rgba = bg
+                                    }
+
+                                    ".cursor .creative" -> {
+                                        if (bg != null) ColorState.CREATIVE.rgba = bg
+                                    }
+
+                                    ".cursor .op" -> {
+                                        if (bg != null) ColorState.OP.rgba = bg
+                                    }
+
+                                    ".cursor .invalid" -> {
+                                        if (bg != null) ColorState.INVALID.rgba = bg
+                                    }
+
+                                    ".cursor .gamemaster" -> {
+                                        if (bg != null) ColorState.DEV.rgba = bg
+                                    }
+                                }
+                            }
+                        }
+                    )
+                }
+            } catch (e: Exception) {
+                val message = "Couldn't load CSS"
+                Constants.LOG.warn(message, e)
+                Reporter += e.message ?: message
+            }
+        }
+
+        Constants.LOG.info("Loaded CSS in " + (System.currentTimeMillis() - start) + "ms.")
+    }
+}

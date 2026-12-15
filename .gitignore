@@ -1,0 +1,34 @@
+# eclipse
+bin
+*.launch
+.settings
+.metadata
+.classpath
+.project
+
+# idea
+out
+*.ipr
+*.iws
+*.iml
+.idea/*
+!.idea/scopes
+
+# gradle
+build
+.gradle
+
+# other
+eclipse
+run/
+/convert/
+/tmp/
+
+!/fabric/run/config/fabric_loader_dependencies.json
+
+/logs/
+
+# local logs
+/build.log
+/run.log
+.kotlin/
