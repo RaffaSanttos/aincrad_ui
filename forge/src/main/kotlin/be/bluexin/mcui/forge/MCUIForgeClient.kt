@@ -155,7 +155,8 @@ object MCUIForgeClient : KoinComponent {
         override fun getStatsString(player: net.minecraft.world.entity.player.Player): List<String> = listOfNotNull(
             "Vida: %.0f / %.0f".format(player.health, player.maxHealth),
             "Armadura: ${player.armorValue}",
-            "Nível: ${player.experienceLevel}",
+            "LV: ${be.bluexin.mcui.themes.miniscript.LevelSource.level(player)}",
+            if (be.bluexin.mcui.forge.aincrad.MarketCompat.levelActive()) "XP: ${player.experienceLevel}" else null,
             colText(),
         )
     }

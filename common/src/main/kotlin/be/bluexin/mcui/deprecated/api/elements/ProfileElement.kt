@@ -89,13 +89,13 @@ class ProfileElement(var player: Player, override var listed: Boolean) : IconEle
             val ly = y + h - 46 - extra
             val pct = if (player.maxHealth > 0) (player.health / player.maxHealth).coerceIn(0f, 1f) else 0f
             val hpText = "${Mth.ceil(player.health)} / ${Mth.ceil(player.maxHealth)}"
-            g.drawString(font, "LV ${player.experienceLevel}", x + 8, ly, argb(a, 0x303030), false)
+            g.drawString(font, "LV ${be.bluexin.mcui.themes.miniscript.LevelSource.level(player)}", x + 8, ly, argb(a, 0x303030), false)
             g.drawString(font, hpText, x + w - 8 - font.width(hpText), ly, argb(a, 0x303030), false)
             val step = HealthStep.getStep(player, pct.toDouble()).rgba ushr 8
             g.fill(x + 8, ly + 11, x + w - 8, ly + 15, argb(0.33f * a, 0x101418))
             g.fill(x + 8, ly + 11, x + 8 + ((w - 16) * pct).toInt(), ly + 15, argb(a, step))
             g.fill(x + 8, ly + 17, x + w - 8, ly + 19, argb(0.33f * a, 0x101418))
-            g.fill(x + 8, ly + 17, x + 8 + ((w - 16) * player.experienceProgress).toInt(), ly + 19, argb(a, 0x2ADDF5))
+            g.fill(x + 8, ly + 17, x + 8 + ((w - 16) * be.bluexin.mcui.themes.miniscript.LevelSource.progress(player)).toInt(), ly + 19, argb(a, 0x2ADDF5))
 
             val atk = "ATK " + (Math.round(player.getAttributeValue(Attributes.ATTACK_DAMAGE) * 10) / 10.0)
             g.drawString(font, "DEF ${player.armorValue}", x + 8, ly + 24, argb(a, 0x505050), false)

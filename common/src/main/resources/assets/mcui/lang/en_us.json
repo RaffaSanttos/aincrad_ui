@@ -256,6 +256,7 @@
   "displayLvShort": "LV %1$d",
   "displayLvLong": "Level",
   "displayXpShort": "XP",
+  "displayVanillaLvShort": "XP %1$d",
   "displayXpLong": "Experience",
   "displayHpLong": "Health",
   "displayStrLong": "Strength",

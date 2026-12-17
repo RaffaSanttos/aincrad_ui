@@ -36,7 +36,7 @@ interface PlayerStatsProvider {
      * @param player the player to get the level of
      * @return the level of given player
      */
-    fun getLevel(player: Player): Int = player.experienceLevel
+    fun getLevel(player: Player): Int = be.bluexin.mcui.themes.miniscript.LevelSource.level(player)
 
     /**
      * Getter for the player's experience percentage (range is [0.0, 1.0[).
@@ -44,7 +44,7 @@ interface PlayerStatsProvider {
      * @param player the player to get the exp of
      * @return the experience % of given player
      */
-    fun getExpPct(player: Player): Float = player.experienceProgress
+    fun getExpPct(player: Player): Float = be.bluexin.mcui.themes.miniscript.LevelSource.progress(player)
 
     /**
      * Getter for a "stats string" (to be displayed in the menu).

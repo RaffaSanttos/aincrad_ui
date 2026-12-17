@@ -50,43 +50,19 @@ object ElementRegistry : ResourceManagerReloadListener {
                 }
                 // Equipment e Items saíram: o inventário SAO (acima) já mostra e mexe nos itens.
                 category(IconCore.SKILLS, I18n.get("sao.element.skills")) {
-                    setWip()
-                    category(IconCore.SKILLS, "Test 1") {
-                        category(IconCore.SKILLS, "1.1") {
-                            for (i in 1..3) category(IconCore.SKILLS, "1.1.$i")
-                        }
-                        category(IconCore.SKILLS, "1.2") {
-                            for (i in 1..3) category(IconCore.SKILLS, "1.2.$i")
-                        }
-                        category(IconCore.SKILLS, "1.3") {
-                            for (i in 1..3) category(IconCore.SKILLS, "1.3.$i")
-                        }
-                    }
-                    category(IconCore.SKILLS, "解散") {
+                    // Atributos no estilo Dark Souls e árvores de habilidade (Pufferfish) do Aincrad Market.
+                    category(IconCore.SKILLS, "Atributos") {
+                        if (be.bluexin.mcui.themes.miniscript.AttributesSource.open == null) setWip()
                         onClick { _, _ ->
-                            highlighted = true
-                            controllingGUI?.openGui(
-                                PopupYesNo(
-                                    "Disolve",
-                                    "パーチイを解散しますか？",
-                                    ""
-                                )
-                            )?.plusAssign {
-                                Client.mc.player?.sendSystemMessage(Component.literal("Result: $it"))
-                                highlighted = false
-                            }
+                            be.bluexin.mcui.themes.miniscript.AttributesSource.open?.run()
                             true
                         }
                     }
-                    category(IconCore.SKILLS, "3") {
-                        category(IconCore.SKILLS, "3.1") {
-                            for (i in 1..6) category(IconCore.SKILLS, "3.1.$i")
-                        }
-                        category(IconCore.SKILLS, "3.2") {
-                            for (i in 1..7) category(IconCore.SKILLS, "3.2.$i")
-                        }
-                        category(IconCore.SKILLS, "3.3") {
-                            for (i in 1..10) category(IconCore.SKILLS, "3.3.$i")
+                    category(IconCore.SKILLS, "Habilidades") {
+                        if (be.bluexin.mcui.themes.miniscript.AttributesSource.openSkills == null) setWip()
+                        onClick { _, _ ->
+                            be.bluexin.mcui.themes.miniscript.AttributesSource.openSkills?.run()
+                            true
                         }
                     }
                 }

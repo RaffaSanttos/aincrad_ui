@@ -48,5 +48,6 @@
   "optionRenderCrosshairs": "Mira",
   "optionRenderCrosshairs.desc": "Sem efeito: a mira fica com o Minecraft",
   "optionRenderHealthMount": "Vida da montaria",
-  "optionRenderHealthMount.desc": "Sem efeito: a vida da montaria fica com o Minecraft"
+  "optionRenderHealthMount.desc": "Sem efeito: a vida da montaria fica com o Minecraft",
+  "displayVanillaLvShort": "XP %1$d"
 }

@@ -60,6 +60,15 @@ interface MiniscriptPlayer : MiniscriptLivingEntity {
      */
     fun experience(): Float
 
+    /** true quando [level] é o LV próprio do Aincrad Market (e não o nível de XP vanilla). */
+    fun levelActive(): Boolean = false
+
+    /** Nível de XP vanilla, mesmo com o LV do mercado ativo. */
+    fun vanillaLevel(): Int = level()
+
+    /** Progresso do XP vanilla dentro do nível, de 0.0 a 1.0. */
+    fun vanillaExperience(): Float = experience()
+
     /**
      * @return the player's current status effects
      */
@@ -144,8 +153,11 @@ internal class MiniscriptPlayerImpl(
     override fun healthGhost() = be.bluexin.mcui.themes.miniscript.HealthAnim.update(player.id, healthPercent().toFloat()).ghost.toDouble()
     override fun selectedSlot() = player.inventory.selected
     override fun isOffhandEmpty(slot: Int) = player.inventory.offhand[slot].isEmpty
-    override fun level() = player.experienceLevel
-    override fun experience() = player.experienceProgress
+    override fun level() = be.bluexin.mcui.themes.miniscript.LevelSource.level(player)
+    override fun experience() = be.bluexin.mcui.themes.miniscript.LevelSource.progress(player)
+    override fun levelActive() = be.bluexin.mcui.themes.miniscript.LevelSource.active(player)
+    override fun vanillaLevel() = player.experienceLevel
+    override fun vanillaExperience() = player.experienceProgress
 
     private val statusEffects = FrameCachedExpression(AnonymousExpressionIntermediate.EMPTY) {
         StatusEffect.getEffects(player)

@@ -1,38 +1,130 @@
 <bl:fragment xmlns:bl="https://www.bluexin.be/be/bluexin/mcui/fragment-schema-alpha" name="experience fragment">
-    <!-- Should probably be replaced by a label -->
+    <!-- Caixa do LV (barra azul quando é o LV do Aincrad Market, verde quando é o XP vanilla)
+         e, com o LV do mercado ativo, uma segunda caixa com o nível vanilla (barra verde). -->
     <children>
-        <glString name="exp string">
-            <x cache="STATIC">5</x>
-            <y cache="STATIC">8</y>
-            <text>format("displayLvShort", player.level)</text>
-        </glString>
-        <elementGroup name="exp bg">
-            <texture>saoui:textures/sao/gui.png</texture>
+        <elementGroup name="lv">
+            <x cache="NONE">0</x>
             <children>
-                <glRectangle>
-                    <srcX cache="STATIC">65</srcX>
-                    <srcY cache="STATIC">15</srcY>
-                    <w cache="STATIC">5</w>
-                    <h cache="STATIC">13</h>
-                    <srcW cache="STATIC">2</srcW>
-                </glRectangle>
-                <glRectangle>
+                <elementGroup name="lv bg">
+                    <texture>saoui:textures/sao/gui.png</texture>
+                    <children>
+                        <glRectangle>
+                            <srcX cache="STATIC">65</srcX>
+                            <srcY cache="STATIC">15</srcY>
+                            <w cache="STATIC">5</w>
+                            <h cache="STATIC">13</h>
+                            <srcW cache="STATIC">2</srcW>
+                        </glRectangle>
+                        <glRectangle>
+                            <x cache="STATIC">5</x>
+                            <srcX cache="STATIC">66</srcX>
+                            <srcY cache="STATIC">15</srcY>
+                            <w cache="NONE">strWidth(format("displayLvShort", player.level))</w>
+                            <h cache="STATIC">13</h>
+                            <srcW cache="STATIC">5</srcW>
+                            <srcH cache="STATIC">13</srcH>
+                        </glRectangle>
+                        <glRectangle>
+                            <x cache="NONE">5 + strWidth(format("displayLvShort", player.level))</x>
+                            <srcX cache="STATIC">78</srcX>
+                            <srcY cache="STATIC">15</srcY>
+                            <srcW cache="STATIC">3</srcW>
+                            <w cache="STATIC">5</w>
+                            <h cache="STATIC">13</h>
+                        </glRectangle>
+                        <!-- barrinha de progresso embaixo do número: trilho escuro + preenchimento colorido -->
+                        <glRectangle name="lv track">
+                            <rgba cache="STATIC">0x000000AA</rgba>
+                            <x cache="STATIC">5</x>
+                            <y cache="STATIC">10.5</y>
+                            <srcX cache="STATIC">50</srcX>
+                            <srcY cache="STATIC">190</srcY>
+                            <srcW cache="STATIC">1</srcW>
+                            <srcH cache="STATIC">1</srcH>
+                            <w cache="NONE">strWidth(format("displayLvShort", player.level))</w>
+                            <h cache="STATIC">2</h>
+                        </glRectangle>
+                        <glRectangle name="lv fill">
+                            <rgba cache="NONE">player.levelActive? 0x3AB4F2FF: 0x7CFC3CFF</rgba>
+                            <x cache="STATIC">5</x>
+                            <y cache="STATIC">10.5</y>
+                            <srcX cache="STATIC">50</srcX>
+                            <srcY cache="STATIC">190</srcY>
+                            <srcW cache="STATIC">1</srcW>
+                            <srcH cache="STATIC">1</srcH>
+                            <w cache="NONE">strWidth(format("displayLvShort", player.level)) * player.experience</w>
+                            <h cache="STATIC">2</h>
+                        </glRectangle>
+                    </children>
+                </elementGroup>
+                <glString name="lv string">
                     <x cache="STATIC">5</x>
-                    <srcX cache="STATIC">66</srcX>
-                    <srcY cache="STATIC">15</srcY>
-                    <w>strWidth(format("displayLvShort", player.level))</w>
-                    <h cache="STATIC">13</h>
-                    <srcW cache="STATIC">5</srcW>
-                    <srcH cache="STATIC">13</srcH>
-                </glRectangle>
-                <glRectangle>
-                    <x>5 + strWidth(format("displayLvShort", player.level))</x>
-                    <srcX cache="STATIC">78</srcX>
-                    <srcY cache="STATIC">15</srcY>
-                    <srcW cache="STATIC">3</srcW>
-                    <w cache="STATIC">5</w>
-                    <h cache="STATIC">13</h>
-                </glRectangle>
+                    <y cache="STATIC">8</y>
+                    <text cache="NONE">format("displayLvShort", player.level)</text>
+                </glString>
+            </children>
+        </elementGroup>
+        <elementGroup name="vanilla xp">
+            <enabled cache="NONE">player.levelActive</enabled>
+            <x cache="NONE">10 + strWidth(format("displayLvShort", player.level)) + 2</x>
+            <children>
+                <elementGroup name="vanilla xp bg">
+                    <texture>saoui:textures/sao/gui.png</texture>
+                    <children>
+                        <glRectangle>
+                            <srcX cache="STATIC">65</srcX>
+                            <srcY cache="STATIC">15</srcY>
+                            <w cache="STATIC">5</w>
+                            <h cache="STATIC">13</h>
+                            <srcW cache="STATIC">2</srcW>
+                        </glRectangle>
+                        <glRectangle>
+                            <x cache="STATIC">5</x>
+                            <srcX cache="STATIC">66</srcX>
+                            <srcY cache="STATIC">15</srcY>
+                            <w cache="NONE">strWidth(format("displayVanillaLvShort", player.vanillaLevel))</w>
+                            <h cache="STATIC">13</h>
+                            <srcW cache="STATIC">5</srcW>
+                            <srcH cache="STATIC">13</srcH>
+                        </glRectangle>
+                        <glRectangle>
+                            <x cache="NONE">5 + strWidth(format("displayVanillaLvShort", player.vanillaLevel))</x>
+                            <srcX cache="STATIC">78</srcX>
+                            <srcY cache="STATIC">15</srcY>
+                            <srcW cache="STATIC">3</srcW>
+                            <w cache="STATIC">5</w>
+                            <h cache="STATIC">13</h>
+                        </glRectangle>
+                        <!-- barrinha de progresso embaixo do número: trilho escuro + preenchimento colorido -->
+                        <glRectangle name="vanilla xp track">
+                            <rgba cache="STATIC">0x000000AA</rgba>
+                            <x cache="STATIC">5</x>
+                            <y cache="STATIC">10.5</y>
+                            <srcX cache="STATIC">50</srcX>
+                            <srcY cache="STATIC">190</srcY>
+                            <srcW cache="STATIC">1</srcW>
+                            <srcH cache="STATIC">1</srcH>
+                            <w cache="NONE">strWidth(format("displayVanillaLvShort", player.vanillaLevel))</w>
+                            <h cache="STATIC">2</h>
+                        </glRectangle>
+                        <glRectangle name="vanilla xp fill">
+                            <rgba cache="STATIC">0x7CFC3CFF</rgba>
+                            <x cache="STATIC">5</x>
+                            <y cache="STATIC">10.5</y>
+                            <srcX cache="STATIC">50</srcX>
+                            <srcY cache="STATIC">190</srcY>
+                            <srcW cache="STATIC">1</srcW>
+                            <srcH cache="STATIC">1</srcH>
+                            <w cache="NONE">strWidth(format("displayVanillaLvShort", player.vanillaLevel)) * player.vanillaExperience</w>
+                            <h cache="STATIC">2</h>
+                        </glRectangle>
+                    </children>
+                </elementGroup>
+                <glString name="vanilla xp string">
+                    <x cache="STATIC">5</x>
+                    <y cache="STATIC">8</y>
+                    <text cache="NONE">format("displayVanillaLvShort", player.vanillaLevel)</text>
+                </glString>
             </children>
         </elementGroup>
     </children>

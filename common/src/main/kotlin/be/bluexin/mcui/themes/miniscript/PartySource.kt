@@ -82,3 +82,45 @@ internal class MiniscriptPartyMember(val member: PartyMember) : MiniscriptPlayer
     override fun mainArm() = HumanoidArm.RIGHT
     override fun toLua() = super<MiniscriptPlayer>.toLua()
 }
+
+/**
+ * LV mostrado pela HUD e pelo perfil. Com o Aincrad Market, é o LV próprio (estilo SAO, nunca cai);
+ * sem ele, o nível de XP vanilla. Só vale para o jogador local; outros jogadores mostram o XP vanilla.
+ */
+object LevelSource {
+    interface Provider {
+        fun active(): Boolean
+        fun level(): Int
+        fun progress(): Float
+    }
+
+    @JvmField
+    var provider: Provider? = null
+
+    private fun ownActive(player: net.minecraft.world.entity.player.Player): Provider? {
+        val p = provider ?: return null
+        if (player !== Client.mc.player) return null
+        return if (runCatching { p.active() }.getOrDefault(false)) p else null
+    }
+
+    /** O LV do mercado vale para este jogador (só o jogador local). */
+    @JvmStatic
+    fun active(player: net.minecraft.world.entity.player.Player): Boolean = ownActive(player) != null
+
+    @JvmStatic
+    fun level(player: net.minecraft.world.entity.player.Player): Int =
+        ownActive(player)?.let { runCatching { it.level() }.getOrNull() } ?: player.experienceLevel
+
+    @JvmStatic
+    fun progress(player: net.minecraft.world.entity.player.Player): Float =
+        ownActive(player)?.let { runCatching { it.progress() }.getOrNull() } ?: player.experienceProgress
+}
+
+/** Abre as telas de Atributos e de Habilidades (Aincrad Market). Null = mercado ausente. */
+object AttributesSource {
+    @JvmField
+    var open: Runnable? = null
+
+    @JvmField
+    var openSkills: Runnable? = null
+}

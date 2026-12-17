@@ -31,6 +31,18 @@ public final class AincradClient {
         modBus.addListener(AincradClient::overlays);
         // Saldo de Col na caixa ao lado do LV (fragmento health_box do tema).
         be.bluexin.mcui.themes.miniscript.ColSource.provider = () -> MarketCompat.shown() ? MarketCompat.formatted() : "";
+        // LV próprio do Aincrad Market (estilo SAO) no lugar do nível de XP na HUD, no perfil e nos avisos.
+        if (MarketCompat.available()) {
+            be.bluexin.mcui.themes.miniscript.LevelSource.provider = new be.bluexin.mcui.themes.miniscript.LevelSource.Provider() {
+                @Override public boolean active() { return MarketCompat.levelActive(); }
+                @Override public int level() { return MarketCompat.level(); }
+                @Override public float progress() { return MarketCompat.progress(); }
+            };
+            if (MarketCompat.canOpenAttributes())
+                be.bluexin.mcui.themes.miniscript.AttributesSource.open = MarketCompat::openAttributes;
+            if (MarketCompat.canOpenSkills())
+                be.bluexin.mcui.themes.miniscript.AttributesSource.openSkills = MarketCompat::openSkills;
+        }
         // Efeitos e durabilidade ao lado do Perfil no ESC.
         be.bluexin.mcui.themes.miniscript.StatusPanelSource.renderer = (g, x, screenH, alpha, mx, my) -> {
             var mc = net.minecraft.client.Minecraft.getInstance();

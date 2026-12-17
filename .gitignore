@@ -26,7 +26,7 @@ run/
 
 !/fabric/run/config/fabric_loader_dependencies.json
 
-/logs/
+logs/
 
 # local logs
 /build.log

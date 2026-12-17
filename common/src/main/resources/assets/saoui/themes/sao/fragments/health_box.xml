@@ -135,7 +135,8 @@
         </fragmentReference>
         <elementGroup name="col">
             <enabled cache="NONE">strWidth(colText) > 0</enabled>
-            <x cache="NONE">strWidth(player.displayName) + 132.0 + 10.0 + strWidth(hpText) + 10.0 + strWidth(format("displayLvShort", player.level)) + 2.0</x>
+            <x cache="NONE">strWidth(player.displayName) + 132.0 + 10.0 + strWidth(hpText) + 10.0 + strWidth(format("displayLvShort", player.level)) + 2.0
+                + (player.levelActive? 10.0 + strWidth(format("displayVanillaLvShort", player.vanillaLevel)) + 2.0: 0.0)</x>
             <y cache="STATIC">12.0</y>
             <children>
                 <elementGroup name="col bg">

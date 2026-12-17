@@ -80,14 +80,15 @@ public final class SaoNotifications {
         }
 
         // LEVEL UP
-        if (lastLevel >= 0 && player.experienceLevel > lastLevel && OptionCore.NOTIFY_LEVEL.isEnabled() && !player.isCreative()) {
+        int level = be.bluexin.mcui.themes.miniscript.LevelSource.level(player);
+        if (lastLevel >= 0 && level > lastLevel && OptionCore.NOTIFY_LEVEL.isEnabled() && !player.isCreative()) {
             Popup p = new Popup(ItemStack.EMPTY, null, ACCENT_LEVEL);
             p.title = "LEVEL UP!";
-            p.subtitle = Component.literal("LV " + lastLevel + "  →  LV " + player.experienceLevel);
+            p.subtitle = Component.literal("LV " + lastLevel + "  →  LV " + level);
             add(p);
             SaoSounds.ui(SaoSounds.MENU_POPUP, 1f);
         }
-        lastLevel = player.experienceLevel;
+        lastLevel = level;
 
         // Saldo em Col (Aincrad Market): avisa quanto entrou ou saiu.
         if (MarketCompat.shown()) {
