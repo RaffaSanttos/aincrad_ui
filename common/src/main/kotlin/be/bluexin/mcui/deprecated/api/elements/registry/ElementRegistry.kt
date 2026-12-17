@@ -65,6 +65,8 @@ object ElementRegistry : ResourceManagerReloadListener {
                         true
                     }
                 }
+                // Habilidades equipadas do Epic Fight (Esquiva, Bloqueio, Mobilidade, Identidade, Passivas).
+                loadoutMenu()
                 // Magia do Epic Arcana: o Grimório de Aptidões e as 4 categorias dele.
                 val magic = runCatching { be.bluexin.mcui.themes.miniscript.MagicSource.menus.get() }.getOrDefault(emptyList())
                 if (magic.isNotEmpty()) category(IconCore.SKILLS, "Magia") {
