@@ -20,6 +20,7 @@ object LoadoutSource {
     private var mCooldown: Method? = null
     private var mEquip: Method? = null
     private var mClear: Method? = null
+    private var mOpen: Method? = null
 
     private fun init(): Boolean {
         if (!checked) {
@@ -32,6 +33,7 @@ object LoadoutSource {
                 mCooldown = c.getMethod("cooldown", String::class.java)
                 mEquip = c.getMethod("equip", String::class.java, String::class.java)
                 mClear = c.getMethod("clear", String::class.java)
+                mOpen = runCatching { c.getMethod("open") }.getOrNull()
             } catch (e: ReflectiveOperationException) {
                 mAvailable = null
             } catch (e: LinkageError) {
@@ -59,6 +61,9 @@ object LoadoutSource {
     fun equip(slot: String, skill: String) {
         if (init()) runCatching { mEquip!!.invoke(null, slot, skill) }
     }
+
+    /** Abre a tela no estilo SAO do Market (versões novas). False se não houver. */
+    fun open(): Boolean = init() && mOpen != null && runCatching { mOpen!!.invoke(null) as Boolean }.getOrDefault(false)
 
     fun clear(slot: String) {
         if (init()) runCatching { mClear!!.invoke(null, slot) }

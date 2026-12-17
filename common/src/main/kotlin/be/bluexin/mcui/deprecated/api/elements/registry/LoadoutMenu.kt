@@ -13,6 +13,16 @@ import be.bluexin.mcui.util.IconCore
 fun CategoryButton.loadoutMenu() {
     if (!LoadoutSource.available) return
     +object : CategoryButton(IconLabelElement(IconCore.SKILLS, "Equipadas", description = mutableListOf("Habilidades do Epic Fight em uso")), this, null) {
+        init {
+            // Market com a tela própria: clicar em "Equipadas" abre a tela no estilo SAO.
+            onClick { _, _ ->
+                if (!LoadoutSource.open()) {
+                    if (!selected) open() else close()
+                }
+                true
+            }
+        }
+
         override fun show() {
             super.show()
             elements.clear()
