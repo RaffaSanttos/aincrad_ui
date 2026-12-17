@@ -49,20 +49,31 @@ object ElementRegistry : ResourceManagerReloadListener {
                     }
                 }
                 // Equipment e Items saíram: o inventário SAO (acima) já mostra e mexe nos itens.
-                category(IconCore.SKILLS, I18n.get("sao.element.skills")) {
-                    // Atributos no estilo Dark Souls e árvores de habilidade (Pufferfish) do Aincrad Market.
-                    category(IconCore.SKILLS, "Atributos") {
-                        if (be.bluexin.mcui.themes.miniscript.AttributesSource.open == null) setWip()
-                        onClick { _, _ ->
-                            be.bluexin.mcui.themes.miniscript.AttributesSource.open?.run()
-                            true
-                        }
+                // Sem o submenu "Skills": Atributos, Habilidades e Magia ficam direto no Perfil.
+                // Atributos no estilo Dark Souls e árvores de habilidade (Pufferfish) do Aincrad Market.
+                category(IconCore.SKILLS, "Atributos") {
+                    if (be.bluexin.mcui.themes.miniscript.AttributesSource.open == null) setWip()
+                    onClick { _, _ ->
+                        be.bluexin.mcui.themes.miniscript.AttributesSource.open?.run()
+                        true
                     }
-                    category(IconCore.SKILLS, "Habilidades") {
-                        if (be.bluexin.mcui.themes.miniscript.AttributesSource.openSkills == null) setWip()
-                        onClick { _, _ ->
-                            be.bluexin.mcui.themes.miniscript.AttributesSource.openSkills?.run()
-                            true
+                }
+                category(IconCore.SKILLS, "Habilidades") {
+                    if (be.bluexin.mcui.themes.miniscript.AttributesSource.openSkills == null) setWip()
+                    onClick { _, _ ->
+                        be.bluexin.mcui.themes.miniscript.AttributesSource.openSkills?.run()
+                        true
+                    }
+                }
+                // Magia do Epic Arcana: o Grimório de Aptidões e as 4 categorias dele.
+                val magic = runCatching { be.bluexin.mcui.themes.miniscript.MagicSource.menus.get() }.getOrDefault(emptyList())
+                if (magic.isNotEmpty()) category(IconCore.SKILLS, "Magia") {
+                    magic.forEach { (name, open) ->
+                        category(IconCore.SKILLS, name) {
+                            onClick { _, _ ->
+                                open.run()
+                                true
+                            }
                         }
                     }
                 }

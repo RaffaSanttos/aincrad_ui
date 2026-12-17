@@ -35,6 +35,9 @@ abstract class ConfigSpecBasedConfig(
     private val props = mutableMapOf<ResourceLocation, Property>()
     protected lateinit var modConfig: ModConfig
 
+    /** O arquivo já foi ligado (a config de tema que falhou ao registrar fica sem ele). */
+    private val hasModConfig: Boolean get() = ::modConfig.isInitialized
+
     override fun register(
         key: ResourceLocation, default: String, comment: String?, type: Property.Type
     ) = props.getOrPut(key) {
@@ -50,10 +53,13 @@ abstract class ConfigSpecBasedConfig(
 
     override fun get(key: ResourceLocation) = props[key]
 
-    override fun save() = spec.save()
+    // Antes do Forge carregar o arquivo, salvar lança NPE ("without assigned Config object").
+    override fun save() {
+        if (spec.isLoaded) spec.save()
+    }
 
     override fun build(old: Configuration?) {
-        when (val oldConfig = (old as ConfigSpecBasedConfig?)?.modConfig) {
+        when (val oldConfig = (old as ConfigSpecBasedConfig?)?.takeIf { it.hasModConfig }?.modConfig) {
             null -> doRegister()
             is ModConfigMixin -> {
                 oldConfig.`mcui$setSpec`(spec)
@@ -63,13 +69,17 @@ abstract class ConfigSpecBasedConfig(
                 modConfig = oldConfig
             }
 
-            else -> Constants.LOG.error("Unknown $oldConfig - expected to implement ${ModConfigMixin::class.simpleName}")
+            // Sem o mixin ativo, recria a config do zero (a antiga já foi descarregada no clear).
+            else -> doRegister()
         }
     }
 
     override fun clear() {
-        modConfig.handler.unload(basePath, modConfig)
+        // Sem arquivo ligado não há o que descarregar. Antes, isto derrubava a recarga de recursos
+        // inteira ("Caught error loading resourcepacks") e nenhum pacote de recursos aplicava.
+        if (!hasModConfig || modConfig.configData == null) return
         modConfig.save()
+        modConfig.handler.unload(basePath, modConfig)
     }
 
     protected abstract fun doRegister()

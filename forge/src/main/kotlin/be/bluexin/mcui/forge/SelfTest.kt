@@ -45,6 +45,20 @@ object SelfTest {
         when (ticks) {
             150 -> mc.singleplayerServer?.playerList?.getPlayer(mc.player!!.uuid)?.inventory
                 ?.add(net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_LOG, 4))
+            160, 170 -> mc.singleplayerServer?.let { server ->
+                // Ganhos de XP do Aincrad Market, para o aviso no canto esquerdo.
+                server.execute {
+                    val sp = server.playerList.getPlayer(mc.player!!.uuid) ?: return@execute
+                    runCatching {
+                        Class.forName("io.github.raffasanttos.aincradmarket.progression.Leveling")
+                            .getMethod("addXp", net.minecraft.server.level.ServerPlayer::class.java, Long::class.javaPrimitiveType)
+                            .invoke(null, sp, 25L)
+                        Class.forName("io.github.raffasanttos.aincradmarket.progression.skills.SkillTrees")
+                            .getMethod("addXp", net.minecraft.server.level.ServerPlayer::class.java, String::class.java, Int::class.javaPrimitiveType)
+                            .invoke(null, sp, "andarilho", 3)
+                    }.onFailure { Constants.LOG.warn("SELFTEST xp failed", it) }
+                }
+            }
             200 -> shot("selftest_hud.png")
             210 -> mc.pauseGame(false)
             260 -> {
@@ -88,7 +102,22 @@ object SelfTest {
             480 -> shot("selftest_options.png")
             485 -> (mc.screen as? IngameMenu)?.let { it.mouseScrolled(10.0, 10.0, -1.0); it.mouseScrolled(10.0, 10.0, -1.0) }
             500 -> shot("selftest_options_scrolled.png")
-            520 -> {
+            505 -> mc.reloadResourcePacks().thenRun { Constants.LOG.info("SELFTEST reload 1 ok") }
+            560 -> mc.reloadResourcePacks().thenRun { Constants.LOG.info("SELFTEST reload 2 ok") }
+            640 -> mc.reloadResourcePacks().thenRun { Constants.LOG.info("SELFTEST reload 3 ok") }
+            700 -> {
+                val magic = be.bluexin.mcui.themes.miniscript.MagicSource.menus.get()
+                Constants.LOG.info("SELFTEST magic menus: " + magic.joinToString { it.first })
+                mc.setScreen(null)
+                magic.firstOrNull()?.second?.run()
+            }
+            730 -> {
+                Constants.LOG.info("SELFTEST magic screen: ${mc.screen?.javaClass?.name}")
+                shot("selftest_magic.png")
+                mc.setScreen(null)
+            }
+            745 -> shot("selftest_hud_after.png")
+            760 -> {
                 Constants.LOG.info("SELFTEST done")
                 mc.stop()
             }

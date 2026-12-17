@@ -16,6 +16,7 @@ import thedarkcolour.kotlinforforge.KotlinModLoadingContext
 object MCUIForgeCore {
     init {
         ForgeConfiguration.container = ModLoadingContext.get().activeContainer
+        ForgeConfiguration.constructing = true
         gnu.jel.ImageLoader.parentLoader = MCUIForgeCore::class.java.classLoader
         MCUICore.init()
 
@@ -27,6 +28,7 @@ object MCUIForgeCore {
             if (SelfTest.enabled) MinecraftForge.EVENT_BUS.register(SelfTest)
             be.bluexin.mcui.util.PlayerStats.init(MCUIForgeClient.stats)
         }
+        ForgeConfiguration.constructing = false
     }
 
     private fun registerCommands(event: RegisterCommandsEvent) {

@@ -8,6 +8,7 @@
         <variable key="hpWithAbsorptionText" type="STRING">format(isEnabled(ALT_ABSORB_POS)? "formatHealthAbsorbAlt":
             "formatHealthAbsorb", ceil(player.health), ceil(player.maxHealth), ceil(player.absorption))
         </variable>
+        <variable key="manaText" type="STRING">format("formatHealth", player.mana, player.maxMana)</variable>
         <variable key="hpText" type="STRING">player.absorption > 0? hpWithAbsorptionText: hpWithoutAbsorptionText
         </variable>
     </expect>
@@ -90,6 +91,66 @@
             <x>18.0 + strWidth(player.displayName)</x>
             <y cache="STATIC">10.0</y>
         </glRectangle>
+        <!-- Estamina do Epic Fight: barra fina embaixo da vida, como a da fome dentro dela.
+             Trilho escuro + preenchimento amarelo (vermelho quando está quase no fim). -->
+        <elementGroup name="stamina">
+            <enabled cache="NONE">player.hasStamina</enabled>
+            <texture>saoui:textures/sao/gui.png</texture>
+            <x>18.0 + strWidth(player.displayName)</x>
+            <y cache="NONE">player.hasMana? 23.0: 16.0</y>
+            <children>
+                <glRectangle name="stamina track">
+                    <rgba cache="STATIC">0x00000099</rgba>
+                    <srcX cache="STATIC">50</srcX>
+                    <srcY cache="STATIC">190</srcY>
+                    <srcW cache="STATIC">1</srcW>
+                    <srcH cache="STATIC">1</srcH>
+                    <w cache="STATIC">113.0</w>
+                    <h cache="STATIC">4.0</h>
+                </glRectangle>
+                <glRectangle name="stamina fill">
+                    <rgba cache="NONE">player.staminaPercent &lt; 0.25? 0xE8584AFF: 0xF2D64BFF</rgba>
+                    <x cache="STATIC">1.0</x>
+                    <y cache="STATIC">1.0</y>
+                    <srcX cache="STATIC">50</srcX>
+                    <srcY cache="STATIC">190</srcY>
+                    <srcW cache="STATIC">1</srcW>
+                    <srcH cache="STATIC">1</srcH>
+                    <w cache="NONE">111.0 * player.staminaShown</w>
+                    <h cache="STATIC">2.0</h>
+                </glRectangle>
+            </children>
+        </elementGroup>
+        <!-- Mana do Epic Arcana: logo embaixo da vida e acima da estamina, um pouco mais grossa, em azul.
+             Os números (atual / máxima) ficam numa caixa ao lado da de vida. -->
+        <elementGroup name="mana">
+            <enabled cache="NONE">player.hasMana</enabled>
+            <texture>saoui:textures/sao/gui.png</texture>
+            <x>18.0 + strWidth(player.displayName)</x>
+            <y cache="STATIC">16.0</y>
+            <children>
+                <glRectangle name="mana track">
+                    <rgba cache="STATIC">0x00000099</rgba>
+                    <srcX cache="STATIC">50</srcX>
+                    <srcY cache="STATIC">190</srcY>
+                    <srcW cache="STATIC">1</srcW>
+                    <srcH cache="STATIC">1</srcH>
+                    <w cache="STATIC">113.0</w>
+                    <h cache="STATIC">6.0</h>
+                </glRectangle>
+                <glRectangle name="mana fill">
+                    <rgba cache="STATIC">0x4DA6FFFF</rgba>
+                    <x cache="STATIC">1.0</x>
+                    <y cache="STATIC">1.0</y>
+                    <srcX cache="STATIC">50</srcX>
+                    <srcY cache="STATIC">190</srcY>
+                    <srcW cache="STATIC">1</srcW>
+                    <srcH cache="STATIC">1</srcH>
+                    <w cache="NONE">111.0 * player.manaShown</w>
+                    <h cache="STATIC">4.0</h>
+                </glRectangle>
+            </children>
+        </elementGroup>
         <elementGroup name="hp bg and text">
             <enabled>!settings.boolean("hud:remove_hpxp")</enabled>
             <x>strWidth(player.displayName) + 132.0</x>
@@ -129,13 +190,55 @@
                 </elementGroup>
             </children>
         </elementGroup>
-        <fragmentReference id="saoui.sao:experience">
+        <elementGroup name="mana box">
+            <enabled cache="NONE">player.hasMana</enabled>
             <x>strWidth(player.displayName) + 132.0 + 10.0 + strWidth(hpText)</x>
+            <y cache="STATIC">12.0</y>
+            <children>
+                <elementGroup name="mana box bg">
+                    <texture>saoui:textures/sao/gui.png</texture>
+                    <children>
+                        <glRectangle>
+                            <srcX cache="STATIC">65</srcX>
+                            <srcY cache="STATIC">15</srcY>
+                            <w cache="STATIC">5</w>
+                            <h cache="STATIC">13</h>
+                            <srcW cache="STATIC">2</srcW>
+                        </glRectangle>
+                        <glRectangle>
+                            <x cache="STATIC">5</x>
+                            <srcX cache="STATIC">66</srcX>
+                            <srcY cache="STATIC">15</srcY>
+                            <w cache="NONE">strWidth(manaText)</w>
+                            <h cache="STATIC">13</h>
+                            <srcW cache="STATIC">5</srcW>
+                            <srcH cache="STATIC">13</srcH>
+                        </glRectangle>
+                        <glRectangle>
+                            <x cache="NONE">5 + strWidth(manaText)</x>
+                            <srcX cache="STATIC">78</srcX>
+                            <srcY cache="STATIC">15</srcY>
+                            <srcW cache="STATIC">3</srcW>
+                            <w cache="STATIC">5</w>
+                            <h cache="STATIC">13</h>
+                        </glRectangle>
+                    </children>
+                </elementGroup>
+                <glString name="mana string">
+                    <x cache="STATIC">5</x>
+                    <y cache="STATIC">8</y>
+                    <text cache="NONE">manaText</text>
+                    <rgba cache="STATIC">0x7EC8FFFF</rgba>
+                </glString>
+            </children>
+        </elementGroup>
+        <fragmentReference id="saoui.sao:experience">
+            <x>strWidth(player.displayName) + 132.0 + 10.0 + strWidth(hpText) + (player.hasMana? 12.0 + strWidth(manaText): 0.0)</x>
             <y cache="STATIC">12.0</y>
         </fragmentReference>
         <elementGroup name="col">
             <enabled cache="NONE">strWidth(colText) > 0</enabled>
-            <x cache="NONE">strWidth(player.displayName) + 132.0 + 10.0 + strWidth(hpText) + 10.0 + strWidth(format("displayLvShort", player.level)) + 2.0
+            <x cache="NONE">strWidth(player.displayName) + 132.0 + 10.0 + strWidth(hpText) + (player.hasMana? 12.0 + strWidth(manaText): 0.0) + 10.0 + strWidth(format("displayLvShort", player.level)) + 2.0
                 + (player.levelActive? 10.0 + strWidth(format("displayVanillaLvShort", player.vanillaLevel)) + 2.0: 0.0)</x>
             <y cache="STATIC">12.0</y>
             <children>

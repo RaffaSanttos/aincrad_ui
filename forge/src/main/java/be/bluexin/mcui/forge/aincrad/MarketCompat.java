@@ -121,7 +121,13 @@ public final class MarketCompat {
         }
     }
 
-    /** Mercado 0.4+ com Pufferfish's Skills instalado. */
+    /** O mercado tem a tela de árvores de habilidade (0.4+), com ou sem árvores já recebidas. */
+    public static boolean hasSkillsScreen() {
+        checkLevel();
+        return openSkills != null;
+    }
+
+    /** Há árvores recebidas do servidor agora. */
     public static boolean canOpenSkills() {
         checkLevel();
         if (canSkills == null || openSkills == null) return false;

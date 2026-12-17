@@ -40,8 +40,21 @@ public final class AincradClient {
             };
             if (MarketCompat.canOpenAttributes())
                 be.bluexin.mcui.themes.miniscript.AttributesSource.open = MarketCompat::openAttributes;
-            if (MarketCompat.canOpenSkills())
+            // Não dá para perguntar se há árvores aqui: elas só chegam do servidor ao entrar no mundo,
+            // e esta parte roda ao abrir o jogo. Basta o mercado ter a tela.
+            if (MarketCompat.hasSkillsScreen())
                 be.bluexin.mcui.themes.miniscript.AttributesSource.openSkills = MarketCompat::openSkills;
+        }
+        // Estamina do Epic Fight como barra do HUD, embaixo da vida (e a barra própria dele escondida).
+        if (EpicFightCompat.present()) {
+            be.bluexin.mcui.themes.miniscript.StaminaSource.provider = EpicFightCompat::stamina;
+            MinecraftForge.EVENT_BUS.register(EpicFightCompat.class);
+        }
+        // Mana do Epic Arcana como barra do HUD (a barra própria dele escondida) e o Grimório no menu SAO.
+        if (ArcanaCompat.present()) {
+            be.bluexin.mcui.themes.miniscript.MagicSource.mana = ArcanaCompat::mana;
+            be.bluexin.mcui.themes.miniscript.MagicSource.menus = ArcanaCompat::menus;
+            MinecraftForge.EVENT_BUS.register(ArcanaCompat.class);
         }
         // Efeitos e durabilidade ao lado do Perfil no ESC.
         be.bluexin.mcui.themes.miniscript.StatusPanelSource.renderer = (g, x, screenH, alpha, mx, my) -> {

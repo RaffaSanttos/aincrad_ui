@@ -84,7 +84,21 @@ dependencies {
     }
     forgeRuntimeLibrary(libs.kotlin.reflect)
     // Dev only : run alongside Aincrad Market to test the Col integration.
-    rootProject.file("../aincrad_market/build/libs").listFiles { f -> f.name.endsWith(".jar") }?.forEach { modRuntimeOnly(files(it)) }
+    // Só o jar mais novo do mercado: a pasta guarda as versões antigas e carregar todas quebra o jogo de teste.
+    rootProject.file("../aincrad_market/build/libs").listFiles { f -> f.name.endsWith(".jar") }
+        ?.maxByOrNull { it.lastModified() }?.let { modRuntimeOnly(files(it)) }
+    // Dev only, com -PwithEpicFight: o Epic Fight da pasta de mods do jogo, para testar a barra de estamina.
+    if (project.hasProperty("withEpicFight")) {
+        File(System.getenv("APPDATA") ?: "", ".minecraft/mods").listFiles { f -> f.name.startsWith("epic-fight-") && f.name.endsWith(".jar") }
+            ?.maxByOrNull { it.lastModified() }?.let { modRuntimeOnly(files(it)) }
+    }
+    // Dev only, com -PwithArcana: o Epic Arcana (e o Curios, que ele exige) da pasta de mods do jogo.
+    if (project.hasProperty("withArcana")) {
+        listOf("Epic Arcana", "curios-forge").forEach { prefix ->
+            File(System.getenv("APPDATA") ?: "", ".minecraft/mods").listFiles { f -> f.name.startsWith(prefix) && f.name.endsWith(".jar") }
+                ?.maxByOrNull { it.lastModified() }?.let { modRuntimeOnly(files(it)) }
+        }
+    }
     forgeRuntimeLibrary(libs.bundles.coroutines)
     forgeRuntimeLibrary(libs.bundles.koin)
     forgeRuntimeLibrary(libs.bundles.luaj)

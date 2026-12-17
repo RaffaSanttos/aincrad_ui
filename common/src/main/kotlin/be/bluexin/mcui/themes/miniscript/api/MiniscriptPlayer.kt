@@ -69,6 +69,28 @@ interface MiniscriptPlayer : MiniscriptLivingEntity {
     /** Progresso do XP vanilla dentro do nível, de 0.0 a 1.0. */
     fun vanillaExperience(): Float = experience()
 
+    /** true quando há estamina para mostrar (Epic Fight instalado). */
+    fun hasStamina(): Boolean = false
+
+    /** Estamina de 0.0 a 1.0. */
+    fun staminaPercent(): Float = 0f
+
+    /** Estamina animada (segue a real suavemente), de 0.0 a 1.0. */
+    fun staminaShown(): Float = staminaPercent()
+
+    /** true quando há mana para mostrar (Epic Arcana instalado). */
+    fun hasMana(): Boolean = false
+
+    /** Mana de 0.0 a 1.0. */
+    fun manaPercent(): Float = 0f
+
+    /** Mana animada (segue a real suavemente), de 0.0 a 1.0. */
+    fun manaShown(): Float = manaPercent()
+
+    /** Mana atual e máxima, para o texto. */
+    fun mana(): Float = 0f
+    fun maxMana(): Float = 0f
+
     /**
      * @return the player's current status effects
      */
@@ -158,6 +180,14 @@ internal class MiniscriptPlayerImpl(
     override fun levelActive() = be.bluexin.mcui.themes.miniscript.LevelSource.active(player)
     override fun vanillaLevel() = player.experienceLevel
     override fun vanillaExperience() = player.experienceProgress
+    override fun hasStamina() = be.bluexin.mcui.themes.miniscript.StaminaSource.present()
+    override fun staminaPercent() = be.bluexin.mcui.themes.miniscript.StaminaSource.percent()
+    override fun staminaShown() = be.bluexin.mcui.themes.miniscript.StaminaSource.shown()
+    override fun hasMana() = be.bluexin.mcui.themes.miniscript.MagicSource.present()
+    override fun manaPercent() = be.bluexin.mcui.themes.miniscript.MagicSource.percent()
+    override fun manaShown() = be.bluexin.mcui.themes.miniscript.MagicSource.shown()
+    override fun mana() = be.bluexin.mcui.themes.miniscript.MagicSource.current().toFloat()
+    override fun maxMana() = be.bluexin.mcui.themes.miniscript.MagicSource.max().toFloat()
 
     private val statusEffects = FrameCachedExpression(AnonymousExpressionIntermediate.EMPTY) {
         StatusEffect.getEffects(player)
