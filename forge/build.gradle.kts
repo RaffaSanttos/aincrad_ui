@@ -176,6 +176,7 @@ tasks {
         if (project.hasProperty("selftest")) jvmArgs("-Daincradui.selftest=true")
         if (project.hasProperty("stay")) jvmArgs("-Daincradui.selftest.stay=true")
         if (project.hasProperty("socialShot")) jvmArgs("-Daincradui.selftest.social=true")
+        if (project.hasProperty("spawnCheck")) jvmArgs("-Daincradui.selftest.spawns=true")
         classpath += project.files(File(projectDir, "build/classes/kotlin/main"))
     }
     runServer {

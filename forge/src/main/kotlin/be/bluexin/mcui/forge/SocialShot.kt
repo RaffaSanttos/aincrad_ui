@@ -18,6 +18,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent
 object SocialShot {
     val enabled = System.getProperty("aincradui.selftest.social") == "true"
     private var ticks = 0
+    private val SPAWNS = System.getProperty("aincradui.selftest.spawns") == "true"
 
     @SubscribeEvent
     fun onTick(event: TickEvent.ClientTickEvent) {
@@ -59,27 +60,80 @@ object SocialShot {
                 }
                 mc.setScreen(null)
             }
-            200 -> mc.pauseGame(false)
-            230 -> social()?.open()
-            250 -> child(social(), "Colônia")?.open()
-            290 -> {
+            200 -> if (SPAWNS) {
+                // Teste das colônias seguras: noite, dificuldade normal, e conta os monstros depois de um tempo.
+                mc.singleplayerServer?.let { server ->
+                    server.execute {
+                        val src = server.createCommandSourceStack()
+                        server.commands.performPrefixedCommand(src, "difficulty normal")
+                        server.commands.performPrefixedCommand(src, "time set 14000")
+                        server.commands.performPrefixedCommand(src, "gamerule doDaylightCycle false")
+                        server.commands.performPrefixedCommand(src, "gamemode creative @a")
+                    }
+                }
+            } else mc.pauseGame(false)
+            1400 -> if (SPAWNS) mc.singleplayerServer?.let { server ->
+                server.execute {
+                    val sp = server.playerList.getPlayer(mc.player!!.uuid) ?: return@execute
+                    val level = sp.serverLevel()
+                    val mgr = Class.forName("com.minecolonies.api.colony.IColonyManager").getMethod("getInstance").invoke(null)
+                    val get = mgr.javaClass.getMethod("getIColony", net.minecraft.world.level.Level::class.java, net.minecraft.core.BlockPos::class.java)
+                    var inside = 0
+                    var outside = 0
+                    level.allEntities.forEach { e ->
+                        if (e.type.category != net.minecraft.world.entity.MobCategory.MONSTER) return@forEach
+                        if (get.invoke(mgr, level, e.blockPosition()) != null) {
+                            inside++
+                            Constants.LOG.info("SOCIALSHOT inside: ${e.type.descriptionId} at ${e.blockPosition().toShortString()} age=${e.tickCount}")
+                        } else outside++
+                    }
+                    Constants.LOG.info("SOCIALSHOT spawns: inside colony=$inside outside=$outside")
+                }
+            }
+            1420 -> if (SPAWNS) mc.stop()
+            230 -> if (!SPAWNS) social()?.open()
+            250 -> if (!SPAWNS) child(social(), "Colônia")?.open()
+            290 -> if (!SPAWNS) {
                 log(); shot("social_colonia.png")
             }
-            300 -> child(social(), "Colônia")?.close()
-            310 -> child(social(), "Aldeia e família")?.open()
-            350 -> {
+            300 -> if (!SPAWNS) child(social(), "Colônia")?.close()
+            310 -> if (!SPAWNS) child(social(), "Aldeia e família")?.open()
+            350 -> if (!SPAWNS) {
                 log(); shot("social_familia.png")
             }
-            360 -> row("Árvore da família")
-            400 -> shot("mca_arvore.png")
-            410 -> row("Aldeia")
-            450 -> shot("mca_aldeia.png")
-            460 -> row("Chamar família")
-            500 -> shot("mca_chamar.png")
-            520 -> {
+            360 -> if (!SPAWNS) row("Árvore da família")
+            400 -> if (!SPAWNS) shot("mca_arvore.png")
+            410 -> if (!SPAWNS) row("Aldeia")
+            450 -> if (!SPAWNS) shot("mca_aldeia.png")
+            460 -> if (!SPAWNS) row("Chamar família")
+            500 -> if (!SPAWNS) shot("mca_chamar.png")
+            520 -> if (!SPAWNS) {
                 Constants.LOG.info("SOCIALSHOT done")
                 mc.stop()
             }
+        }
+    }
+
+    /** Só no teste de spawns: registra todo mob hostil que o jogo deixou nascer dentro da colônia, e por quê. */
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    fun onFinalize(e: net.minecraftforge.event.entity.living.MobSpawnEvent.FinalizeSpawn) {
+        if (!SPAWNS || e.isSpawnCancelled || e.entity.type.category != net.minecraft.world.entity.MobCategory.MONSTER) return
+        runCatching {
+            val mgr = Class.forName("com.minecolonies.api.colony.IColonyManager").getMethod("getInstance").invoke(null)
+            val inside = mgr.javaClass.getMethod("getIColony", net.minecraft.world.level.Level::class.java, net.minecraft.core.BlockPos::class.java)
+                .invoke(mgr, e.level.level, net.minecraft.core.BlockPos.containing(e.x, e.y, e.z)) != null
+            if (inside) Constants.LOG.info("SOCIALSHOT allowed inside: ${e.entity.type.descriptionId} type=${e.spawnType}")
+        }
+    }
+
+    @SubscribeEvent
+    fun onJoin(e: net.minecraftforge.event.entity.EntityJoinLevelEvent) {
+        if (!SPAWNS || e.level.isClientSide || e.loadedFromDisk() || e.entity.type.category != net.minecraft.world.entity.MobCategory.MONSTER) return
+        runCatching {
+            val mgr = Class.forName("com.minecolonies.api.colony.IColonyManager").getMethod("getInstance").invoke(null)
+            val inside = mgr.javaClass.getMethod("getIColony", net.minecraft.world.level.Level::class.java, net.minecraft.core.BlockPos::class.java)
+                .invoke(mgr, e.level, e.entity.blockPosition()) != null
+            if (inside) Constants.LOG.info("SOCIALSHOT joined inside: ${e.entity.type.descriptionId} at ${e.entity.blockPosition().toShortString()}")
         }
     }
 
