@@ -19,6 +19,7 @@ object SocialShot {
     val enabled = System.getProperty("aincradui.selftest.social") == "true"
     private var ticks = 0
     private val SPAWNS = System.getProperty("aincradui.selftest.spawns") == "true"
+    private val BUILDERS = System.getProperty("aincradui.selftest.builders") == "true"
 
     @SubscribeEvent
     fun onTick(event: TickEvent.ClientTickEvent) {
@@ -26,6 +27,10 @@ object SocialShot {
         val mc = Client.mc
         if (mc.player == null) return
         ticks++
+        if (BUILDERS && ticks > 200) {
+            builders(mc)
+            return
+        }
         when (ticks) {
             100 -> mc.singleplayerServer?.let { server ->
                 server.execute {
@@ -134,6 +139,71 @@ object SocialShot {
             val inside = mgr.javaClass.getMethod("getIColony", net.minecraft.world.level.Level::class.java, net.minecraft.core.BlockPos::class.java)
                 .invoke(mgr, e.level, e.entity.blockPosition()) != null
             if (inside) Constants.LOG.info("SOCIALSHOT joined inside: ${e.entity.type.descriptionId} at ${e.entity.blockPosition().toShortString()}")
+        }
+    }
+
+    /** Teste da tela dos construtores (-PbuilderShot -PwithColony): cabana real e depois uma lista de exemplo. */
+    private fun builders(mc: net.minecraft.client.Minecraft) {
+        when (ticks) {
+            210 -> mc.singleplayerServer?.let { server ->
+                server.execute {
+                    val sp = server.playerList.getPlayer(mc.player!!.uuid) ?: return@execute
+                    val level = sp.serverLevel()
+                    val pos = sp.blockPosition().offset(4, 0, 0)
+                    runCatching {
+                        val item = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(net.minecraft.resources.ResourceLocation("minecolonies", "blockhutbuilder"))!!
+                        val block = (item as net.minecraft.world.item.BlockItem).block
+                        val state = block.defaultBlockState()
+                        level.setBlockAndUpdate(pos, state)
+                        block.setPlacedBy(level, pos, state, sp, net.minecraft.world.item.ItemStack(item))
+                        Constants.LOG.info("SOCIALSHOT builder hut placed at ${pos.toShortString()}")
+                    }.onFailure { Constants.LOG.warn("SOCIALSHOT builder hut failed", it) }
+                }
+            }
+            300 -> {
+                val real = be.bluexin.mcui.forge.aincrad.ColonyCompat.builders()
+                Constants.LOG.info("SOCIALSHOT builders real=" + real.joinToString { "${it.worker()} @${it.pos().toShortString()} order=${it.order()} res=${it.resources().size}" })
+                log()
+                mc.setScreen(be.bluexin.mcui.forge.aincrad.SaoBuilderScreen(null))
+            }
+            340 -> {
+                be.bluexin.mcui.forge.aincrad.ColonyCompat.builders()
+                Constants.LOG.info("SOCIALSHOT server stages=" + be.bluexin.mcui.forge.aincrad.ColonyCompat.debugStages())
+                shot("builders_real.png")
+            }
+            350 -> {
+                fun st(i: net.minecraft.world.item.Item) = net.minecraft.world.item.ItemStack(i)
+                val res = listOf(
+                    be.bluexin.mcui.forge.aincrad.ColonyCompat.Resource(st(net.minecraft.world.item.Items.OAK_PLANKS), 64, 10, 0, 64),
+                    be.bluexin.mcui.forge.aincrad.ColonyCompat.Resource(st(net.minecraft.world.item.Items.COBBLESTONE), 120, 20, 0, 30),
+                    be.bluexin.mcui.forge.aincrad.ColonyCompat.Resource(st(net.minecraft.world.item.Items.GLASS_PANE), 16, 0, 0, 0),
+                    be.bluexin.mcui.forge.aincrad.ColonyCompat.Resource(st(net.minecraft.world.item.Items.OAK_STAIRS), 24, 0, 24, 0),
+                    be.bluexin.mcui.forge.aincrad.ColonyCompat.Resource(st(net.minecraft.world.item.Items.TORCH), 8, 8, 0, 0),
+                    be.bluexin.mcui.forge.aincrad.ColonyCompat.Resource(st(net.minecraft.world.item.Items.OAK_DOOR), 2, 0, 0, 0),
+                ).sortedWith(compareBy({ if (it.missing() == 0) 2 else if (it.player() > 0) 0 else 1 }, { -it.missing() }))
+                val data = listOf(
+                    be.bluexin.mcui.forge.aincrad.ColonyCompat.Builder(net.minecraft.core.BlockPos(1, 64, 1), "Kirito Kirigaya", "Casa do cidadão nível 2", 42, 1, 3, res, listOf(
+                        be.bluexin.mcui.forge.aincrad.ColonyCompat.Stage(2, true, res.take(3)),
+                        be.bluexin.mcui.forge.aincrad.ColonyCompat.Stage(3, false, res.drop(3)),
+                    ), null),
+                    be.bluexin.mcui.forge.aincrad.ColonyCompat.Builder(net.minecraft.core.BlockPos(9, 64, 1), "Asuna Yuuki", null, 0, 0, 0, emptyList(), null, null),
+                )
+                be.bluexin.mcui.forge.aincrad.ColonyCompat.testBuilders = java.util.function.Supplier { data }
+                mc.setScreen(be.bluexin.mcui.forge.aincrad.SaoBuilderScreen(null))
+            }
+            400 -> shot("builders_sample.png")
+            420 -> {
+                be.bluexin.mcui.forge.aincrad.ColonyCompat.testBuilders = null
+                mc.setScreen(null)
+                mc.pauseGame(false)
+            }
+            440 -> social()?.open()
+            450 -> child(social(), "Colônia")?.open()
+            510 -> shot("builders_menu.png")
+            530 -> {
+                Constants.LOG.info("SOCIALSHOT done")
+                mc.stop()
+            }
         }
     }
 

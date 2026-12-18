@@ -44,16 +44,25 @@ sealed class CachedExpression<T : Any>(
 //        throw RuntimeException(message, e)
     }
 
+    /** Erros seguidos desta expressão; volta a zero quando ela funciona de novo. */
+    private var failures = 0
+
     protected fun safeCall(context: GameContext): T = try {
-        expression(context)
+        expression(context).also { failures = 0 }
     } catch (e: Exception) {
-        warn(e)
         val expr = expression
         require(expr is CompiledExpressionWrapper<T>) {
             "An error occurred while executing a default expression !"
         }
-        expression = { expr.default }
+        // Um erro passageiro (ex.: membro da equipe que saiu no meio do quadro) não desliga a expressão:
+        // usa o valor padrão só desta vez. Só desiste de vez depois de muitos erros seguidos (tema quebrado).
+        if (failures++ == 0) warn(e)
+        if (failures >= MAX_FAILURES) expression = { expr.default }
         expr.default
+    }
+
+    private companion object {
+        const val MAX_FAILURES = 600
     }
 
     override fun toString(): String {

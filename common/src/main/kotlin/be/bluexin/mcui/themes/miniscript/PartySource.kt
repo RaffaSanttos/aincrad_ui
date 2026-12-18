@@ -23,8 +23,14 @@ object PartySource {
     var provider: Supplier<List<PartyMember>> = Supplier { emptyList() }
 
     private var cache: List<MiniscriptPartyMember> = emptyList()
+    private var readAt = Long.MIN_VALUE
 
     internal fun members(): List<MiniscriptPlayer> {
+        // Uma leitura por tick: o tema pede party.size e depois partyMember(i) várias vezes no mesmo quadro,
+        // e a lista não pode mudar no meio (um guerreiro saindo de alcance deixava partyMember(i) nulo).
+        val tick = Client.mc.level?.gameTime ?: Long.MIN_VALUE
+        if (tick == readAt) return cache
+        readAt = tick
         val now = runCatching { provider.get() }.getOrDefault(emptyList())
         if (now.size != cache.size || now.indices.any { now[it] != cache[it].member }) {
             cache = now.map(::MiniscriptPartyMember)
