@@ -99,6 +99,19 @@ dependencies {
                 ?.maxByOrNull { it.lastModified() }?.let { modRuntimeOnly(files(it)) }
         }
     }
+    // Dev only, com -PwithColony: MineColonies (e o que ele exige) e o MCA da pasta de mods do jogo.
+    if (project.hasProperty("withColony")) {
+        listOf("minecolonies-", "structurize-", "blockui-", "domum_ornamentum-").forEach { prefix ->
+            File(System.getenv("APPDATA") ?: "", ".minecraft/mods").listFiles { f -> f.name.startsWith(prefix) && f.name.endsWith(".jar") }
+                ?.maxByOrNull { it.lastModified() }?.let { modRuntimeOnly(files(it)) }
+        }
+        // O jar do MCA traz também a parte Fabric, que o Loom não aceita: usa a cópia sem ela em build/devmods
+        // (feita tirando fabric.mod.json e os fabric-*.json do jar original).
+        file("build/devmods/minecraft-comes-alive-dev.jar").takeIf { it.exists() }?.let { modRuntimeOnly(files(it)) }
+        // O MineColonies usa MixinExtras, que o jogo de verdade já traz no Forge, mas o ambiente de teste não.
+        forgeRuntimeLibrary("io.github.llamalad7:mixinextras-common:0.4.1")
+        modRuntimeOnly("io.github.llamalad7:mixinextras-forge:0.4.1")
+    }
     forgeRuntimeLibrary(libs.bundles.coroutines)
     forgeRuntimeLibrary(libs.bundles.koin)
     forgeRuntimeLibrary(libs.bundles.luaj)
@@ -162,6 +175,7 @@ tasks {
     runClient {
         if (project.hasProperty("selftest")) jvmArgs("-Daincradui.selftest=true")
         if (project.hasProperty("stay")) jvmArgs("-Daincradui.selftest.stay=true")
+        if (project.hasProperty("socialShot")) jvmArgs("-Daincradui.selftest.social=true")
         classpath += project.files(File(projectDir, "build/classes/kotlin/main"))
     }
     runServer {

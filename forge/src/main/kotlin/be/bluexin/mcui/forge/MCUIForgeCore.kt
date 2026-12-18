@@ -26,6 +26,7 @@ object MCUIForgeCore {
             MinecraftForge.EVENT_BUS.register(MCUIForgeClient)
             be.bluexin.mcui.forge.aincrad.AincradClient.init(KotlinModLoadingContext.get().getKEventBus())
             if (SelfTest.enabled) MinecraftForge.EVENT_BUS.register(SelfTest)
+            if (SocialShot.enabled) MinecraftForge.EVENT_BUS.register(SocialShot)
             be.bluexin.mcui.util.PlayerStats.init(MCUIForgeClient.stats)
         }
         ForgeConfiguration.constructing = false

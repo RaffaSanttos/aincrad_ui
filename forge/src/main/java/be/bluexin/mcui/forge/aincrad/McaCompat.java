@@ -68,9 +68,15 @@ public final class McaCompat {
                 "Converse e agrade um aldeão até o coração encher.",
                 "Peça em namoro e depois dê um Anel de Noivado.",
                 "Com o Anel de Casamento, vocês se casam.");
+        // No mundo local, a árvore da família do servidor diz tudo (vale mesmo sem o modelo de aldeão no jogador).
+        Row local = localMarriage(me, how);
+        if (local != null) {
+            out.add(local);
+            return out;
+        }
         Object data = playerData(me);
         if (data == null) {
-            out.add(new Row("Casamento: carregando…", how));
+            out.add(new Row("Casamento", List.of("Veja na árvore da família.")));
             return out;
         }
         try {
@@ -91,6 +97,39 @@ public final class McaCompat {
             out.add(new Row("Casamento", how));
         }
         return out;
+    }
+
+    /** Lê a árvore da família do servidor integrado (só no mundo local); null fora dele ou se o MCA mudar. */
+    private static Row localMarriage(UUID me, List<String> how) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        if (server == null) return null;
+        try {
+            Object tree = Class.forName(P + "server.world.data.FamilyTree")
+                    .getMethod("get", net.minecraft.server.level.ServerLevel.class).invoke(null, server.overworld());
+            Method getOrEmpty = tree.getClass().getMethod("getOrEmpty", UUID.class);
+            Optional<?> node = (Optional<?>) getOrEmpty.invoke(tree, me);
+            if (node.isEmpty()) return new Row("Solteiro(a)", how);
+            Object n = node.get();
+            String state = String.valueOf(call(n, "getRelationshipState"));
+            UUID partner = (UUID) call(n, "partner");
+            String name = "";
+            if (partner != null && !partner.equals(new UUID(0L, 0L))) {
+                Optional<?> p = (Optional<?>) getOrEmpty.invoke(tree, partner);
+                if (p.isPresent()) name = String.valueOf(call(p.get(), "getName"));
+            }
+            int kids = ((java.util.Set<?>) call(n, "children")).size();
+            String filhos = kids == 0 ? "Sem filhos" : kids == 1 ? "1 filho(a)" : kids + " filhos";
+            return switch (state) {
+                case "MARRIED_TO_VILLAGER", "MARRIED_TO_PLAYER" -> new Row("❤ Casado(a) com " + name,
+                        List.of(filhos, "Use \"Chamar família\" para trazer seu cônjuge."));
+                case "ENGAGED" -> new Row("❤ Noivo(a) de " + name, List.of("Falta o Anel de Casamento."));
+                case "PROMISED" -> new Row("❤ Prometido(a) a " + name, how);
+                case "WIDOW" -> new Row("Viúvo(a)", List.of(filhos));
+                default -> new Row("Solteiro(a)", how);
+            };
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            return null;
+        }
     }
 
     public static List<Row> rows() {
