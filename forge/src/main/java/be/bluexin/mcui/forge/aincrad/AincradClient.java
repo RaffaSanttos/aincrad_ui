@@ -51,6 +51,9 @@ public final class AincradClient {
             MinecraftForge.EVENT_BUS.register(EpicFightCompat.class);
         }
         // Mana do Epic Arcana como barra do HUD (a barra própria dele escondida) e o Grimório no menu SAO.
+        // Colônia (MineColonies) e aldeia, família e casamento (MCA) na aba Social do menu SAO.
+        if (ColonyCompat.present()) be.bluexin.mcui.themes.miniscript.SocialSource.colony = ColonyCompat::rows;
+        if (McaCompat.present()) be.bluexin.mcui.themes.miniscript.SocialSource.family = McaCompat::rows;
         if (ArcanaCompat.present()) {
             be.bluexin.mcui.themes.miniscript.MagicSource.mana = ArcanaCompat::mana;
             be.bluexin.mcui.themes.miniscript.MagicSource.menus = ArcanaCompat::menus;

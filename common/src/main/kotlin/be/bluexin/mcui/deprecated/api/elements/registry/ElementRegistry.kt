@@ -85,6 +85,9 @@ object ElementRegistry : ResourceManagerReloadListener {
             tlCategory(IconCore.SOCIAL, index++) {
                 // Guilda e Amigos (do SAOMCLib, nunca funcionaram) saíram. Party fica para depois.
                 partyMenu()
+                // Colônia (MineColonies) e Aldeia e família (MCA, com o casamento): refeitas a cada abertura.
+                socialSourceMenu(IconCore.GUILD, "Colônia", be.bluexin.mcui.themes.miniscript.SocialSource.colony)
+                socialSourceMenu(IconCore.FRIEND, "Aldeia e família", be.bluexin.mcui.themes.miniscript.SocialSource.family)
                 +object : CategoryButton(IconLabelElement(IconCore.FRIEND, "Jogadores"), this, null) {
                     // Refaz a lista a cada abertura: todos os jogadores conectados ao mundo/servidor.
                     override fun show() {
